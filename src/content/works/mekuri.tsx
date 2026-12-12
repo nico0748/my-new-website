@@ -5,7 +5,7 @@ export default function Article() {
   return (
     <>
       <Lead>
-        集まったみんなのスマホから話題を出し合い、ホストのスマホでカードを 1 枚ずつめくって話す、会話のきっかけアプリ「めくり」の話です。アプリのインストールもアカウントも要らず、QR コードを読み込むだけで参加できます。
+        集まったみんなのスマホから話題を出し合い、ホストのスマホでカードを 1 枚ずつめくって話す、会話のきっかけアプリ「MEKURI」の話です。アプリのインストールもアカウントも要らず、QR コードを読み込むだけで参加できます。
       </Lead>
 
       <Section id="overview" no="1">
@@ -13,7 +13,7 @@ export default function Article() {
       </Section>
 
       <p>
-        「めくり」はスマホのブラウザで遊ぶ Web アプリです。遊び方は 2 つあります。
+        「MEKURI」はスマホのブラウザで遊ぶ Web アプリです。遊び方は 2 つあります。
       </p>
 
       <ul>
@@ -27,7 +27,7 @@ export default function Article() {
 
       <Figure
         src="/projects/images/mekuri-flow-start.webp"
-        alt="めくりの 3 つの画面。左からトップ画面、エンジニア向けのデッキ、ルームを作る画面"
+        alt="MEKURI の 3 つの画面。左からトップ画面、エンジニア向けのデッキ、ルームを作る画面"
         caption="左からトップ、用意されたデッキ（エンジニア）、ルームを作る画面"
       />
 
@@ -84,7 +84,7 @@ export default function Article() {
       </Section>
 
       <Layers
-        label="めくりの構成。スマホのブラウザから Next.js のアプリにつながり、ルームと話題は PostgreSQL に保存する。開発中は PGlite で動く"
+        label="MEKURI の構成。スマホのブラウザから Next.js のアプリにつながり、ルームと話題は PostgreSQL に保存する。開発中は PGlite で動く"
         layers={[
           { title: "スマホのブラウザ", detail: "ホストと参加者。インストールもアカウントも不要", link: "HTTP" },
           { title: "Web アプリ", items: ["Next.js 16（App Router）", "React 19", "TypeScript", "Tailwind CSS v4", "Motion", "Zod"] },
@@ -112,7 +112,7 @@ export default function Article() {
       </Section>
 
       <Flow
-        label="めくりの 1 回の遊び方。ルームを作り、話題を集め、めくって話し、せーので公開して答え合わせをする"
+        label="MEKURI の 1 回の遊び方。ルームを作り、話題を集め、めくって話し、せーので公開して答え合わせをする"
         steps={[
           { title: "ルームを作る", detail: "QR コードが出る" },
           { title: "話題を集める", detail: "各自のスマホから投稿" },
