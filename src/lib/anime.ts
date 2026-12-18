@@ -1,7 +1,7 @@
 import { fetchSheetData } from "./googleSheets";
 import type { SheetRow } from "./googleSheets";
-import { mapAnimeRows, parseSeason, sortAnime } from "./dataMapper";
-import type { AnimeSeasonKey, AnimeStatus, AnimeWork } from "./dataMapper";
+import { mapAnimeRows, mapAnimeSongs, parseSeason, sortAnime } from "./dataMapper";
+import type { AnimeSeasonKey, AnimeSongs, AnimeStatus, AnimeWork } from "./dataMapper";
 
 /**
  * アニメの視聴記録（Annict から 6 時間ごとに同期しているシート）。
@@ -44,6 +44,29 @@ export const fetchAnimeList = (status: AnimeStatus): Promise<AnimeWork[]> => {
       return [];
     });
   return pending[status];
+};
+
+/**
+ * 主題歌（シート anime-songs。作品 id → 主題歌）。アニメのシートとは別に 1 回だけ読む（モジュール内キャッシュ）。
+ * 一覧やポップアップはこれを待たない（届いたら主題歌の行が出る）。シートが無い・読めないときは空の Map で、主題歌を出さないだけ。
+ */
+let songsCache: Map<string, AnimeSongs> | null = null;
+let songsPending: Promise<Map<string, AnimeSongs>> | null = null;
+
+export const getCachedAnimeSongs = (): Map<string, AnimeSongs> | null => songsCache;
+
+export const fetchAnimeSongs = (): Promise<Map<string, AnimeSongs>> => {
+  if (songsCache) return Promise.resolve(songsCache);
+  songsPending ??= fetchSheetData<SheetRow>("anime-songs")
+    .then((rows) => (songsCache = mapAnimeSongs(rows)))
+    .catch(() => (songsCache = new Map()));
+  return songsPending;
+};
+
+/** 作品に主題歌を付ける（無ければそのまま）。 */
+export const withSongs = (work: AnimeWork, songs: Map<string, AnimeSongs> | null): AnimeWork => {
+  const found = songs?.get(work.id);
+  return found ? { ...work, songs: found } : work;
 };
 
 /** 「見てる」と「見た」をまとめて放送クールの新しい順に（同じ作品は「見てる」を優先）。 */
