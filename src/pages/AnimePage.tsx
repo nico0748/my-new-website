@@ -13,12 +13,15 @@ import {
   ANIME_TAB_LABEL,
   animeVtName,
   fetchAnimeList,
+  fetchAnimeSongs,
   getCachedAnimeList,
+  getCachedAnimeSongs,
   isAnimeTab,
   matchesSeason,
   parseSeasonParam,
   pickFavorites,
   toSeasonParam,
+  withSongs,
 } from "../lib/anime";
 import type { AnimeTab, SeasonFilter } from "../lib/anime";
 import { useModalTransitionFlag } from "../lib/modalTransition";
@@ -55,8 +58,11 @@ const AnimePage = () => {
     watched: getCachedAnimeList("watched"),
     wanna: getCachedAnimeList("wanna"),
   }));
+  // 主題歌は一覧とは別に読み、ポップアップは待たせない（届いたら主題歌の行が出る。読めなければ出さないだけ）
+  const [songs, setSongs] = useState(getCachedAnimeSongs);
   useEffect(() => {
     ANIME_STATUSES.forEach((s) => fetchAnimeList(s).then((list) => setLists((prev) => ({ ...prev, [s]: list }))));
+    fetchAnimeSongs().then(setSongs);
   }, []);
 
   const favorites = lists.watching && lists.watched ? pickFavorites(lists.watching, lists.watched) : null;
@@ -229,7 +235,7 @@ const AnimePage = () => {
         )}
       </div>
 
-      {open && <AnimeModal key={open.id} work={open} onClose={close} />}
+      {open && <AnimeModal key={open.id} work={withSongs(open, songs)} onClose={close} />}
     </SiteLayout>
   );
 };

@@ -1,5 +1,5 @@
 import React from "react";
-import type { AnimeWork } from "../../lib/dataMapper";
+import type { AnimeSong, AnimeWork } from "../../lib/dataMapper";
 import { ANIME_STATUS_LABEL, animeVtName, annictWorkUrl } from "../../lib/anime";
 import { AnimeThumb } from "./AnimeCard";
 import Modal from "./Modal";
@@ -17,6 +17,25 @@ const Row: React.FC<{ label: string; children?: React.ReactNode }> = ({ label, c
       </dd>
     </div>
   ) : null;
+
+/** 主題歌の行の中身: 1 曲 1 行で「曲名」＋アーティスト（副テキスト色）。曲が無ければ undefined（Row ごと出さない）。 */
+const songList = (songs?: AnimeSong[]) =>
+  songs && songs.length > 0 ? (
+    <ul className="flex flex-col gap-1">
+      {songs.map((s, i) => (
+        // アーティストは途中で折り返さず、入らなければ次の行へ（間は空白にして、折り返した行の頭に空きを残さない）
+        <li key={i}>
+          「{s.title}」
+          {s.artist && " "}
+          {s.artist && (
+            <span className="inline-block" style={{ color: "var(--text-secondary)" }}>
+              {s.artist}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  ) : undefined;
 
 const ExternalLink: React.FC<{ href: string; children: React.ReactNode }> = ({ href, children }) => (
   <a href={href} target="_blank" rel="noopener noreferrer" className="link-quiet text-[15px]">
@@ -67,6 +86,10 @@ const AnimeModal: React.FC<{ work: AnimeWork; onClose: () => void }> = ({ work, 
           <Row label="原作">{work.original}</Row>
           <Row label="監督">{work.director}</Row>
           <Row label="アニメーション制作">{work.studio}</Row>
+          {/* 主題歌（anime-songs のシート）。届く前・シートに無い作品は行ごと出さない */}
+          <Row label="OP">{songList(work.songs?.op)}</Row>
+          <Row label="ED">{songList(work.songs?.ed)}</Row>
+          <Row label="主題歌">{songList(work.songs?.theme)}</Row>
           <Row label="キャスト">
             {work.cast.length > 0 && (
               <ul className="flex flex-col gap-1">

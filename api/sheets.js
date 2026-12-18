@@ -21,6 +21,7 @@ const SHEETS = new Set([
   "all-watching-anime",
   "all-watched-anime",
   "all-wanna-watch-anime",
+  "anime-songs",
 ]);
 
 const EMPTY = { values: [] };
