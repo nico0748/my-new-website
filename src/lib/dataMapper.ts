@@ -547,7 +547,7 @@ export const parseSongs = (v?: string): AnimeSong[] =>
             const i = line.lastIndexOf(" / ");
             const title = (i >= 0 ? line.slice(0, i) : line).trim().replace(/^「(.*)」$/, "$1").trim();
             const artist = i >= 0 ? line.slice(i + 3).trim() : "";
-            return title ? { title, artist: artist || undefined } : { title: artist };
+            return { title, artist: artist || undefined };
         })
         .filter((s) => s.title);
 
