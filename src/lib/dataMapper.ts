@@ -417,6 +417,21 @@ export interface AnimeWork {
     hashtag?: string;
     /** お気に入り（シートの isFavorite にチェック） */
     favorite: boolean;
+    /** 主題歌（anime-songs のシートから id で付ける。シートに無い作品・読めないときは無し） */
+    songs?: AnimeSongs;
+}
+
+/** 主題歌 1 曲。 */
+export interface AnimeSong {
+    title: string;
+    artist?: string;
+}
+
+/** 作品の主題歌。theme は OP / ED の無い映画・特番などの「主題歌」。 */
+export interface AnimeSongs {
+    op: AnimeSong[];
+    ed: AnimeSong[];
+    theme: AnimeSong[];
 }
 
 export type AnimeSeasonKey = "winter" | "spring" | "summer" | "autumn";
@@ -510,4 +525,40 @@ export const mapAnimeRows = (rows: SheetRow[], status: AnimeStatus): AnimeWork[]
         });
     });
     return sortAnime(works);
+};
+
+// ---------------------------------------------------------------------------
+// アニメの主題歌（シート anime-songs。手で書く）
+// 列: id, title, op, ed, theme, source
+// - id は Annict の作品 ID（all-watching-anime などの id と同じ）。アニメのシートは同期のたびに書き直されて
+//   並びも変わるので、主題歌は別のシートに置いて id で結び付ける
+// - op / ed / theme はセル内で 1 行に 1 曲「曲名 / アーティスト」（最後の " / " で分ける。無ければ全体が曲名）。
+//   theme は OP / ED の無い映画・特番などの主題歌
+// - title・source は書く人のためのメモ（サイトには出さない）
+// ---------------------------------------------------------------------------
+
+/** 1 セル分の曲。曲名を囲む「」は表示側で付けるので、書いてあれば外す。 */
+export const parseSongs = (v?: string): AnimeSong[] =>
+    (v || "")
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line): AnimeSong => {
+            const i = line.lastIndexOf(" / ");
+            const title = (i >= 0 ? line.slice(0, i) : line).trim().replace(/^「(.*)」$/, "$1").trim();
+            const artist = i >= 0 ? line.slice(i + 3).trim() : "";
+            return { title, artist: artist || undefined };
+        })
+        .filter((s) => s.title);
+
+/** 主題歌のシートを作品 id → 主題歌 にする。曲が 1 つも無い行は入れない（同じ id が複数あれば先の行）。 */
+export const mapAnimeSongs = (rows: SheetRow[]): Map<string, AnimeSongs> => {
+    const map = new Map<string, AnimeSongs>();
+    rows.forEach((row) => {
+        const id = (row.id || "").trim();
+        if (!id || map.has(id)) return;
+        const songs = { op: parseSongs(row.op), ed: parseSongs(row.ed), theme: parseSongs(row.theme) };
+        if (songs.op.length + songs.ed.length + songs.theme.length > 0) map.set(id, songs);
+    });
+    return map;
 };

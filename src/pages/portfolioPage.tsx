@@ -25,7 +25,7 @@ import { fetchArticles } from "../lib/articles";
 import { fetchProfile, getCachedProfile, socialLinksOf } from "../lib/profile";
 import { fetchOffHours, getCachedOffHours } from "../lib/offHours";
 import { fetchTopTracks, getCachedTopTracks } from "../lib/spotify";
-import { fetchTopAnime, getCachedTopAnime } from "../lib/anime";
+import { fetchAnimeSongs, fetchTopAnime, getCachedTopAnime } from "../lib/anime";
 import type { TopAnime } from "../lib/anime";
 import type { SpotifyTrack } from "../lib/spotify";
 import { EMPTY_GITHUB_ACTIVITY, fetchGitHubActivity, getCachedGitHubActivity, githubReposUrl, pickRepos } from "../lib/github";
@@ -136,7 +136,11 @@ const PortfolioPage = () => {
     fetchOffHours().then(setOffHours);
     fetchTopTracks().then(setTopTracks);
     fetchGitHubActivity().then(setGitHub);
-    fetchTopAnime().then(setAnime);
+    fetchTopAnime().then((top) => {
+      setAnime(top);
+      // アニメのカードから開くポップアップ（/anime）に主題歌を最初から出せるよう、表示の後で先に読んでおく
+      if (top.works.length > 0) void fetchAnimeSongs();
+    });
 
     (async () => {
       try {
