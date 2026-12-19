@@ -58,8 +58,17 @@ export const getCachedAnimeSongs = (): Map<string, AnimeSongs> | null => songsCa
 export const fetchAnimeSongs = (): Promise<Map<string, AnimeSongs>> => {
   if (songsCache) return Promise.resolve(songsCache);
   songsPending ??= fetchSheetData<SheetRow>("anime-songs")
-    .then((rows) => (songsCache = mapAnimeSongs(rows)))
-    .catch(() => (songsCache = new Map()));
+    .then((rows) => {
+      const map = mapAnimeSongs(rows);
+      // fetchSheetData は失敗も空配列で返すので、空は覚えずに次の呼び出しで取り直す
+      if (map.size > 0) songsCache = map;
+      else songsPending = null;
+      return map;
+    })
+    .catch(() => {
+      songsPending = null;
+      return new Map<string, AnimeSongs>();
+    });
   return songsPending;
 };
 
